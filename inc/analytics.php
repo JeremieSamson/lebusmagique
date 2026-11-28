@@ -20,7 +20,7 @@ function mkwvs_umami_inject(): void
         return;
     }
 
-    echo '<script data-no-optimize="1" data-no-defer="1">window.umamiBeforeSend=function(t,p){var s=window.screen||{},d=s.width+"x"+s.height;if(navigator.webdriver||navigator.language==="zh-CN"||["1280x1200","1366x1366","1600x1600"].indexOf(d)!==-1){return false;}return p;};</script>' . "\n";
+    echo '<script data-no-optimize="1" data-no-defer="1">window.umamiBeforeSend=function(t,p){var s=window.screen||{},d=s.width+"x"+s.height;if(navigator.webdriver||navigator.language==="zh-CN"||["1280x1200","1366x1366","1600x1600"].indexOf(d)!==-1){p.tag="robot";}return p;};</script>' . "\n";
     printf(
         '<script defer src="%s" data-website-id="%s" data-before-send="umamiBeforeSend"></script>' . "\n",
         esc_url(MKWVS_UMAMI_SCRIPT_URL),
