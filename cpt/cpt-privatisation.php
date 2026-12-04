@@ -1170,6 +1170,35 @@ function mkwvs_priv_admin_columns(array $columns): array
     return $new_columns;
 }
 
+add_filter('manage_edit-privatisation_sortable_columns', 'mkwvs_priv_admin_sortable_columns');
+
+function mkwvs_priv_admin_sortable_columns(array $columns): array
+{
+    $columns['priv_date'] = 'priv_date';
+
+    return $columns;
+}
+
+add_action('pre_get_posts', 'mkwvs_priv_admin_sort_by_event_date');
+
+function mkwvs_priv_admin_sort_by_event_date(\WP_Query $query): void
+{
+    if (!is_admin() || !$query->is_main_query() || $query->get('post_type') !== 'privatisation') {
+        return;
+    }
+
+    if ($query->get('orderby') !== 'priv_date') {
+        return;
+    }
+
+    $query->set('meta_query', [
+        'relation' => 'OR',
+        'priv_date_clause' => ['key' => 'priv_date', 'compare' => 'EXISTS'],
+        ['key' => 'priv_date', 'compare' => 'NOT EXISTS'],
+    ]);
+    $query->set('orderby', 'priv_date_clause');
+}
+
 add_action('manage_privatisation_posts_custom_column', 'mkwvs_priv_admin_column_content', 10, 2);
 
 function mkwvs_priv_admin_column_content(string $column, int $post_id): void
